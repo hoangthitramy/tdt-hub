@@ -388,7 +388,7 @@ function migrate_schema(): void {
     if ($cur < 3) {
         if (!in_array('video', $cols('posts'), true)) $pdo->exec('ALTER TABLE posts ADD video VARCHAR(120) NULL AFTER images, ADD bg VARCHAR(16) NULL AFTER video');
         if (!in_array('media', $cols('post_comments'), true)) $pdo->exec('ALTER TABLE post_comments ADD media VARCHAR(120) NULL AFTER body, ADD media_type VARCHAR(8) NULL AFTER media');
-        // Lượt "thích" cũ của bài viết chuyển thành cảm xúc ❤️
+        // Chuyển lượt "thích" cũ của bài viết thành cảm xúc love
         $pdo->exec("INSERT IGNORE INTO reactions(user_id, post_id, kind, created_at) SELECT l.user_id, l.target_id, 'love', l.created_at FROM likes l JOIN posts p ON p.id = l.target_id WHERE l.target_type = 'post'");
         $pdo->exec('UPDATE posts p SET like_count = (SELECT COUNT(*) FROM reactions r WHERE r.post_id = p.id)');
     }
