@@ -2,6 +2,10 @@
 
 Trang cộng đồng và học tập cho học sinh, cựu học sinh THPT Tống Duy Tân (Thanh Hóa): bảng tin, hỏi đáp bài tập, tài liệu ôn thi, câu lạc bộ, danh bạ cựu học sinh và confession ẩn danh. Cài được như ứng dụng trên điện thoại (PWA).
 
+🌐 **Website:** https://truongthpttongduytan.page.gd
+
+📱 **Cài ứng dụng:** https://truongthpttongduytan.page.gd/cai-ung-dung
+
 Dự án cá nhân do học sinh thực hiện, **không phải** website chính thức của nhà trường.
 
 ## Tính năng
