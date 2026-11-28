@@ -51,7 +51,6 @@ get('/thanh-vien/:username', function () {
       <section class="card"><h3>Giới thiệu</h3>
         <?= $u['bio'] ? '<div class="prose center">' . format_text($u['bio']) . '</div><hr>' : ($self ? '<p class="small muted center"><a href="/tai-khoan">+ Thêm tiểu sử</a></p>' : '') ?>
         <ul class="info-list"><?php foreach ($info as $i) echo '<li>' . $i . '</li>'; ?></ul>
-        <?= is_mod() ? '<p class="small muted">Email: ' . e($u['email']) . ((int)$u['email_verified'] ? ' ✅' : ' (chưa xác minh)') . '</p>' : '' ?>
       </section>
     </aside>
     <div>

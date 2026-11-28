@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-const APP_VERSION = '5.1.4';
+const APP_VERSION = '5.1.5';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('STORAGE', ROOT . '/storage');
