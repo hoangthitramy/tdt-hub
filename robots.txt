@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /quan-tri
+Disallow: /tai-khoan
+Disallow: /thong-bao
+Disallow: /bao-cao
+Disallow: /tai-lieu/*/tai-ve
+Allow: /

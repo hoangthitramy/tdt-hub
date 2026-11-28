@@ -1,0 +1,40 @@
+# Cổng cộng đồng THPT Tống Duy Tân – cấu hình Apache (InfinityFree)
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Chặn truy cập trực tiếp mã nguồn, cấu hình và tệp tải lên
+RewriteRule ^(app|storage|tools|docs)(/|$) - [F,L]
+RewriteRule (^|/)\. - [F,L]
+# Mọi đường dẫn không phải tệp tĩnh -> index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<FilesMatch "\.(sql|md|log|bak|ini|sh)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 7 days"
+ExpiresByType application/javascript "access plus 7 days"
+ExpiresByType text/javascript "access plus 7 days"
+ExpiresByType image/png "access plus 30 days"
+</IfModule>
+
+# Ứng dụng (PWA): service worker luôn lấy bản mới, manifest đúng kiểu tệp
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+<Files "sw.js">
+  Header set Cache-Control "no-cache"
+  Header set Service-Worker-Allowed "/"
+</Files>
+</IfModule>
+
+<IfModule mod_php.c>
+php_value upload_max_filesize 10M
+php_value post_max_size 12M
+</IfModule>

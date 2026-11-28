@@ -1,0 +1,18 @@
+# Cấu hình chứa mật khẩu CSDL – tạo bởi trang cài đặt, không đưa lên Git
+app/config.php
+
+# Tệp người dùng tải lên
+media/20*/
+storage/uploads/20*/
+storage/cache/
+storage/logs/
+
+# Gói triển khai
+*.zip
+
+# Hệ điều hành / trình soạn thảo
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

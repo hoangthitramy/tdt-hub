@@ -1,0 +1,5 @@
+# Thư mục ảnh/video: chỉ phục vụ tệp tĩnh, không bao giờ chạy mã
+Options -Indexes
+<FilesMatch "\.(?i:php\d?|phtml|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
