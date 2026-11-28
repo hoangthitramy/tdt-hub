@@ -434,12 +434,17 @@
   }
   if (dot && window.fetch) {
     setBadge(+dot.textContent || 0);
-    setInterval(function () {
-      if (document.hidden) return;
+    var POLL = 180000, lastPoll = Date.now();
+    var poll = function () {
+      lastPoll = Date.now();
       fetch('/api/dem', { headers: { 'x-requested-with': 'fetch' }, credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (d.ok) setBadge(d.unread); })
         .catch(function () {});
-    }, 90000);
+    };
+    setInterval(function () { if (!document.hidden) poll(); }, POLL);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - lastPoll > POLL) poll();
+    });
   }
 })();
