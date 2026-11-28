@@ -194,8 +194,8 @@ function weekly_leaders(int $limit = 5): array {
           UNION ALL SELECT user_id, 4 FROM documents WHERE created_at > ? AND status = 'approved'
         ) a WHERE user_id IS NOT NULL GROUP BY user_id) x JOIN users u ON u.id = x.user_id WHERE u.is_banned = 0 ORDER BY x.pts DESC LIMIT ?", [$since, $since, $since, $since, $limit]);
 }
-function explore_panel(): string {
-    $h = '<div class="xp-count" data-countdown="' . e(setting('exam_date')) . '"><div class="xp-label">' . icon('clock', 16) . e(setting('exam_label')) . '</div>'
+function explore_panel(bool $countdown = true): string {
+    $h = !$countdown ? '' : '<div class="xp-count" data-countdown="' . e(setting('exam_date')) . '"><div class="xp-label">' . icon('clock', 16) . e(setting('exam_label')) . '</div>'
         . '<div class="xp-num"><b data-cd="d">–</b><small>ngày</small><b data-cd="h">–</b><small>giờ</small><b data-cd="m">–</b><small>phút</small><b data-cd="s">–</b><small>giây</small></div><div class="xp-foot">Ngày thi dự kiến: ' . e(vn_date(setting('exam_date'))) . '</div></div>';
     $tags = trending_tags();
     $h .= '<section class="xp-box"><h3>Xu hướng tuần này</h3>';
@@ -229,23 +229,76 @@ function quick_tiles(): string {
     return $h . '</nav>';
 }
 
+const SUBJECT_TONES = ['Toán' => 'amber', 'Ngữ văn' => 'blue', 'Tiếng Anh' => 'green', 'Vật lí' => 'violet', 'Hóa học' => 'teal',
+    'Sinh học' => 'green', 'Lịch sử' => 'red', 'Địa lí' => 'teal', 'GD Kinh tế & Pháp luật' => 'violet', 'Tin học' => 'blue', 'Công nghệ' => 'amber'];
+
+function greeting(): string {
+    $h = (int)date('G');
+    return $h < 11 ? 'Chào buổi sáng' : ($h < 14 ? 'Chào buổi trưa' : ($h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'));
+}
+
+/** Khối đầu trang chủ: lời chào, vòng đếm ngược ngày thi, lối tắt hành động, các ô số liệu và môn học */
+function hub_hero(array $u): string {
+    $exam = strtotime(setting('exam_date') . ' 07:30') ?: time();
+    $days = max(0, (int)ceil(($exam - time()) / 86400));
+    $pct = max(0.04, min(1, 1 - $days / 365));
+    $circ = 2 * M_PI * 46;
+    $dash = round($circ * $pct, 1) . ' ' . round($circ, 1);
+
+    $waiting = (int)val('SELECT COUNT(*) FROM threads WHERE is_hidden = 0 AND reply_count = 0');
+    $docs = (int)val("SELECT COUNT(*) FROM documents WHERE status = 'approved'");
+    $docsNew = (int)val("SELECT COUNT(*) FROM documents WHERE status = 'approved' AND created_at > ?", [time() - 7 * 86400]);
+    $clubs = (int)val('SELECT COUNT(*) FROM clubs WHERE is_active = 1');
+    $unread = (int)val('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0', [$u['id']]);
+    $subjects = rows("SELECT subject, COUNT(*) n FROM documents WHERE status = 'approved' GROUP BY subject ORDER BY n DESC LIMIT 6");
+
+    $h = '<section class="dh" aria-label="Tổng quan hôm nay"><div class="dh-in">'
+        . '<div class="dh-copy"><p class="dh-kicker">' . e(vn_weekday()) . '</p>'
+        . '<h1>' . e(greeting()) . ', <span>' . e(first_name($u['display_name'])) . '</span></h1>'
+        . '<p class="dh-lead">' . ($waiting ? 'Có <b>' . $waiting . ' câu hỏi</b> đang chờ người giải. Bạn giúp một câu nhé?' : 'Hôm nay bạn muốn ôn gì? Hỏi bài, tìm đề hay chia sẻ tài liệu.') . '</p>'
+        . '<div class="dh-actions"><a class="dh-btn pri" href="/#dang-bai" data-new-post>' . icon('plus', 18) . 'Đăng bài</a>'
+        . '<a class="dh-btn" href="/dien-dan">' . icon('forum', 18) . 'Hỏi bài</a>'
+        . '<a class="dh-btn" href="/tai-lieu">' . icon('book', 18) . 'Tìm đề</a></div></div>'
+        . '<div class="dh-ring" role="img" aria-label="Còn ' . $days . ' ngày tới kỳ thi">'
+        . '<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" class="ring-bg"/><circle cx="55" cy="55" r="46" class="ring-fg" stroke-dasharray="' . $dash . '"/></svg>'
+        . '<div class="ring-txt"><b>' . $days . '</b><span>ngày nữa</span></div>'
+        . '<p class="ring-cap">' . e(setting('exam_label')) . '</p></div>'
+        . '</div></section>';
+
+    $tile = fn($href, $ico, $num, $label, $tone) => '<a class="stat-tile tone-' . $tone . '" href="' . $href . '"><span class="st-ico">' . icon($ico, 20) . '</span><b>' . $num . '</b><span>' . $label . '</span></a>';
+    $h .= '<div class="stat-row">'
+        . $tile('/dien-dan', 'forum', $waiting, 'câu hỏi chờ giải', 'blue')
+        . $tile('/tai-lieu', 'book', $docs, 'đề và tài liệu' . ($docsNew ? ' · <em>+' . $docsNew . ' mới</em>' : ''), 'amber')
+        . $tile('/cau-lac-bo', 'grid', $clubs, 'câu lạc bộ', 'teal')
+        . $tile('/thong-bao', 'bell', $unread, 'thông báo chưa đọc', 'violet')
+        . '</div>';
+
+    if ($subjects) {
+        $h .= '<nav class="subject-row" aria-label="Tài liệu theo môn">';
+        foreach ($subjects as $s) {
+            $tone = SUBJECT_TONES[$s['subject']] ?? 'blue';
+            $h .= '<a class="subj tone-' . $tone . '" href="/tai-lieu?mon=' . e(rawurlencode($s['subject'])) . '">' . e($s['subject']) . '<small>' . (int)$s['n'] . '</small></a>';
+        }
+        $h .= '<a class="subj more" href="/tai-lieu">Tất cả ' . icon('chevron-right', 14) . '</a></nav>';
+    }
+    return $h;
+}
+
 function feed_page(): never {
     $u = user();
     $before = to_int(qs('truoc'), 0);
     [$posts, $x] = feed_posts('p.is_hidden = 0' . ($before ? ' AND p.id < ?' : ''), $before ? [$before] : []);
     if (is_ajax()) { echo render_post_list($posts, $x, '/'); throw new Done(); }
     start(); ?>
+<div class="hub-top"><?= hub_hero($u) ?></div>
 <div class="hub">
   <div class="hub-main">
-    <div class="hello"><div><h1>Xin chào, <?= e(first_name($u['display_name'])) ?></h1><p><?= e(vn_weekday()) ?></p></div>
-      <?php if (!$u['avatar']): ?><a class="btn btn-sm btn-ghost" href="/thanh-vien/<?= e(rawurlencode($u['username'])) ?>">Thêm ảnh đại diện</a><?php endif; ?></div>
-    <?= quick_tiles() ?>
     <?= composer() ?>
     <div class="feed-list" data-feed>
       <?= $posts ? render_post_list($posts, $x, '/') : '<div class="card">' . empty_state($before ? 'Bạn đã xem hết bài viết rồi 🎉' : 'Bảng tin còn trống. Hãy đăng bài đầu tiên để chào mọi người nhé!') . '</div>' ?>
     </div>
   </div>
-  <aside class="hub-side"><?= explore_panel() ?></aside>
+  <aside class="hub-side"><?= explore_panel(false) ?></aside>
 </div>
 <?php end_render(['active' => 'home', 'title' => 'Bảng tin', 'wide' => true]);
 }
