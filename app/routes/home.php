@@ -24,31 +24,28 @@ get('/', function () {
       <h1>Cộng đồng học sinh<br><span class="accent-text">THPT Tống Duy Tân</span></h1>
       <p class="land-lead">Do học sinh lập ra, cho học sinh: cùng hỏi đáp, chia sẻ tài liệu ôn thi, sinh hoạt câu lạc bộ và kết nối các thế hệ cựu học sinh – trong một không gian an toàn, có kiểm duyệt.</p>
       <p class="land-note">Trang cộng đồng độc lập, không phải website chính thức của nhà trường.</p>
-      <div class="land-cta">
-        <a class="btn btn-lg" href="/dang-ky">Tạo tài khoản</a>
-        <a class="btn btn-ghost btn-lg" href="/dang-nhap">Đăng nhập</a>
+      <div class="land-cta dh-actions">
+        <a class="dh-btn pri" href="/dang-ky"><?= icon('plus', 18) ?>Tạo tài khoản</a>
+        <a class="dh-btn" href="/dang-nhap"><?= icon('user', 18) ?>Đăng nhập</a>
       </div>
       <ul class="land-proof">
-        <li><b><?= (int)$s['users'] ?></b> thành viên</li><li><b><?= (int)$s['docs'] ?></b> tài liệu</li><li><b><?= (int)$s['threads'] ?></b> câu hỏi</li><li><b><?= (int)$s['alumni'] ?></b> cựu học sinh</li>
+        <li><b><?= (int)$s['users'] ?></b><span>thành viên</span></li><li><b><?= (int)$s['docs'] ?></b><span>đề và tài liệu</span></li><li><b><?= (int)$s['threads'] ?></b><span>câu hỏi</span></li><li><b><?= (int)$s['alumni'] ?></b><span>cựu học sinh</span></li>
       </ul>
     </div>
-    <div class="land-side">
-      <div class="xp-count" data-countdown="<?= e(setting('exam_date')) ?>"><div class="xp-label"><?= icon('clock', 16) ?><?= e(setting('exam_label')) ?></div>
-        <div class="xp-num"><b data-cd="d">–</b><small>ngày</small><b data-cd="h">–</b><small>giờ</small><b data-cd="m">–</b><small>phút</small><b data-cd="s">–</b><small>giây</small></div>
-        <div class="xp-foot">Ngày thi dự kiến: <?= e(vn_date(setting('exam_date'))) ?></div></div>
-    </div>
+    <div class="land-side"><?= exam_ring() ?></div>
   </div>
 </section>
 
 <section class="container land-sec">
+  <?= subject_row(top_subjects()) ?>
   <h2 class="sec-title">Các chuyên mục</h2>
   <div class="bento">
-    <a class="bento-item" href="/dang-ky"><span><?= icon('image', 22) ?></span><b>Bảng tin học sinh</b><small>Đăng ảnh, clip, bình chọn, thả cảm xúc và bình luận cùng bạn bè.</small></a>
-    <a class="bento-item" href="/dien-dan"><span><?= icon('forum', 22) ?></span><b>Hỏi đáp bài tập</b><small>Vướng bài nào hỏi bài đó – bạn bè và thầy cô cùng giải đáp.</small></a>
-    <a class="bento-item" href="/tai-lieu"><span><?= icon('book', 22) ?></span><b>Kho tài liệu ôn thi</b><small>Đề thi thử, chuyên đề, sơ đồ tư duy theo từng môn, đã kiểm duyệt.</small></a>
-    <a class="bento-item" href="/cau-lac-bo"><span><?= icon('grid', 22) ?></span><b>Câu lạc bộ</b><small>Tìm CLB hợp với bạn và đăng ký tham gia chỉ với một nút bấm.</small></a>
-    <a class="bento-item" href="/cuu-hoc-sinh"><span><?= icon('cap', 22) ?></span><b>Cựu học sinh</b><small>Hỏi anh chị khoá trước về ngành học, trường đại học, nghề nghiệp.</small></a>
-    <a class="bento-item" href="/confession"><span><?= icon('mail', 22) ?></span><b>Confession ẩn danh</b><small>Nói điều chưa dám nói – bài được duyệt trước khi đăng.</small></a>
+    <a class="bento-item tone-violet" href="/dang-ky"><span><?= icon('image', 22) ?></span><b>Bảng tin học sinh</b><small>Đăng ảnh, clip, bình chọn, thả cảm xúc và bình luận cùng bạn bè.</small></a>
+    <a class="bento-item tone-blue" href="/dien-dan"><span><?= icon('forum', 22) ?></span><b>Hỏi đáp bài tập</b><small>Vướng bài nào hỏi bài đó – bạn bè và thầy cô cùng giải đáp.</small></a>
+    <a class="bento-item tone-amber" href="/tai-lieu"><span><?= icon('book', 22) ?></span><b>Kho tài liệu ôn thi</b><small>Đề thi thử, chuyên đề, sơ đồ tư duy theo từng môn, đã kiểm duyệt.</small></a>
+    <a class="bento-item tone-teal" href="/cau-lac-bo"><span><?= icon('grid', 22) ?></span><b>Câu lạc bộ</b><small>Tìm CLB hợp với bạn và đăng ký tham gia chỉ với một nút bấm.</small></a>
+    <a class="bento-item tone-green" href="/cuu-hoc-sinh"><span><?= icon('cap', 22) ?></span><b>Cựu học sinh</b><small>Hỏi anh chị khoá trước về ngành học, trường đại học, nghề nghiệp.</small></a>
+    <a class="bento-item tone-red" href="/confession"><span><?= icon('mail', 22) ?></span><b>Confession ẩn danh</b><small>Nói điều chưa dám nói – bài được duyệt trước khi đăng.</small></a>
   </div>
 </section>
 

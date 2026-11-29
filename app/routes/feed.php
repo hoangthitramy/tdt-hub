@@ -237,20 +237,42 @@ function greeting(): string {
     return $h < 11 ? 'Chào buổi sáng' : ($h < 14 ? 'Chào buổi trưa' : ($h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'));
 }
 
-/** Khối đầu trang chủ: lời chào, vòng đếm ngược ngày thi, lối tắt hành động, các ô số liệu và môn học */
-function hub_hero(array $u): string {
+/** Vòng đếm ngược tới ngày thi (dùng ở trang chủ và trang giới thiệu) */
+function exam_ring(): string {
     $exam = strtotime(setting('exam_date') . ' 07:30') ?: time();
     $days = max(0, (int)ceil(($exam - time()) / 86400));
     $pct = max(0.04, min(1, 1 - $days / 365));
     $circ = 2 * M_PI * 46;
     $dash = round($circ * $pct, 1) . ' ' . round($circ, 1);
+    return '<div class="dh-ring" role="img" aria-label="Còn ' . $days . ' ngày tới kỳ thi">'
+        . '<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" class="ring-bg"/><circle cx="55" cy="55" r="46" class="ring-fg" stroke-dasharray="' . $dash . '"/></svg>'
+        . '<div class="ring-txt"><b>' . $days . '</b><span>ngày nữa</span></div>'
+        . '<p class="ring-cap">' . e(setting('exam_label')) . '</p></div>';
+}
 
+function top_subjects(): array {
+    return rows("SELECT subject, COUNT(*) n FROM documents WHERE status = 'approved' GROUP BY subject ORDER BY n DESC LIMIT 6");
+}
+
+/** Hàng nhãn môn học có số tài liệu, bấm vào mở mục Tài liệu của môn đó */
+function subject_row(array $subjects): string {
+    if (!$subjects) return '';
+    $h = '<nav class="subject-row" aria-label="Tài liệu theo môn">';
+    foreach ($subjects as $s) {
+        $tone = SUBJECT_TONES[$s['subject']] ?? 'blue';
+        $h .= '<a class="subj tone-' . $tone . '" href="/tai-lieu?mon=' . e(rawurlencode($s['subject'])) . '">' . e($s['subject']) . '<small>' . (int)$s['n'] . '</small></a>';
+    }
+    return $h . '<a class="subj more" href="/tai-lieu">Tất cả ' . icon('chevron-right', 14) . '</a></nav>';
+}
+
+/** Khối đầu trang chủ: lời chào, vòng đếm ngược ngày thi, lối tắt hành động, các ô số liệu và môn học */
+function hub_hero(array $u): string {
     $waiting = (int)val('SELECT COUNT(*) FROM threads WHERE is_hidden = 0 AND reply_count = 0');
     $docs = (int)val("SELECT COUNT(*) FROM documents WHERE status = 'approved'");
     $docsNew = (int)val("SELECT COUNT(*) FROM documents WHERE status = 'approved' AND created_at > ?", [time() - 7 * 86400]);
     $clubs = (int)val('SELECT COUNT(*) FROM clubs WHERE is_active = 1');
     $unread = (int)val('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0', [$u['id']]);
-    $subjects = rows("SELECT subject, COUNT(*) n FROM documents WHERE status = 'approved' GROUP BY subject ORDER BY n DESC LIMIT 6");
+    $subjects = top_subjects();
 
     $h = '<section class="dh" aria-label="Tổng quan hôm nay"><div class="dh-in">'
         . '<div class="dh-copy"><p class="dh-kicker">' . e(vn_weekday()) . '</p>'
@@ -259,10 +281,7 @@ function hub_hero(array $u): string {
         . '<div class="dh-actions"><a class="dh-btn pri" href="/#dang-bai" data-new-post>' . icon('plus', 18) . 'Đăng bài</a>'
         . '<a class="dh-btn" href="/dien-dan">' . icon('forum', 18) . 'Hỏi bài</a>'
         . '<a class="dh-btn" href="/tai-lieu">' . icon('book', 18) . 'Tìm đề</a></div></div>'
-        . '<div class="dh-ring" role="img" aria-label="Còn ' . $days . ' ngày tới kỳ thi">'
-        . '<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" class="ring-bg"/><circle cx="55" cy="55" r="46" class="ring-fg" stroke-dasharray="' . $dash . '"/></svg>'
-        . '<div class="ring-txt"><b>' . $days . '</b><span>ngày nữa</span></div>'
-        . '<p class="ring-cap">' . e(setting('exam_label')) . '</p></div>'
+        . exam_ring()
         . '</div></section>';
 
     $tile = fn($href, $ico, $num, $label, $tone) => '<a class="stat-tile tone-' . $tone . '" href="' . $href . '"><span class="st-ico">' . icon($ico, 20) . '</span><b>' . $num . '</b><span>' . $label . '</span></a>';
@@ -273,14 +292,7 @@ function hub_hero(array $u): string {
         . $tile('/thong-bao', 'bell', $unread, 'thông báo chưa đọc', 'violet')
         . '</div>';
 
-    if ($subjects) {
-        $h .= '<nav class="subject-row" aria-label="Tài liệu theo môn">';
-        foreach ($subjects as $s) {
-            $tone = SUBJECT_TONES[$s['subject']] ?? 'blue';
-            $h .= '<a class="subj tone-' . $tone . '" href="/tai-lieu?mon=' . e(rawurlencode($s['subject'])) . '">' . e($s['subject']) . '<small>' . (int)$s['n'] . '</small></a>';
-        }
-        $h .= '<a class="subj more" href="/tai-lieu">Tất cả ' . icon('chevron-right', 14) . '</a></nav>';
-    }
+    $h .= subject_row($subjects);
     return $h;
 }
 

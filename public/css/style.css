@@ -1235,3 +1235,72 @@ html, body { overflow-x: clip; }
   .dh-actions { grid-column: 1 / 3; }
   .dh-btn { white-space: nowrap; }
 }
+
+/* 5.3 – Trang giới thiệu đồng bộ với trang chủ mới */
+.land-hero { position: relative; overflow: hidden; padding: 60px 0 64px;
+  background:
+    radial-gradient(620px 320px at 88% -10%, rgba(240,194,75,.26), transparent 60%),
+    radial-gradient(560px 380px at -5% 115%, rgba(91,140,255,.32), transparent 60%),
+    linear-gradient(135deg, #0f2556 0%, #14306b 55%, #1b3f86 100%); }
+.land-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, transparent 35%, #000 100%); -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%); }
+.land-in { position: relative; z-index: 1; }
+.land-copy h1 .accent-text { color: #f0c24b; }
+.land-cta.dh-actions { margin: 24px 0 22px; }
+.land-cta .dh-btn { padding: 12px 20px; font-size: .98rem; }
+.land-hero .land-cta .dh-btn.pri { background: #f0c24b !important; color: #14306b !important; border-color: #f0c24b !important; }
+.land-proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
+.land-proof li { margin: 0; padding: 12px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.07);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 2px; }
+.land-proof li:last-child { border: 1px solid rgba(255,255,255,.18); }
+.land-proof b { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.land-proof span { font-size: .78rem; color: #c7d4f5; }
+.land-side { display: flex; justify-content: center; }
+.land-side .dh-ring { width: 230px; }
+.land-side .dh-ring svg { width: 200px; height: 200px; }
+.land-side .ring-txt { height: 200px; }
+.land-side .ring-txt b { font-size: 3.2rem; }
+.land-side .ring-txt span { font-size: .95rem; }
+.land-side .ring-cap { font-size: .85rem; margin-top: 12px; }
+.land-sec .subject-row { margin: 0 0 22px; }
+
+.bento-item { border-radius: 18px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.bento-item:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -16px rgba(15,37,86,.4); border-color: var(--line-2, var(--line)); }
+.bento-item span { border-radius: 12px; }
+.bento-item.tone-blue span { background: #e7eefc; color: #1d4ed8; }
+.bento-item.tone-amber span { background: #fdf1d8; color: #a16207; }
+.bento-item.tone-teal span { background: #dcf3ef; color: #0f766e; }
+.bento-item.tone-violet span { background: #eeeafd; color: #6d28d9; }
+.bento-item.tone-green span { background: #e3f5e8; color: #15803d; }
+.bento-item.tone-red span { background: #fde8e8; color: #b91c1c; }
+:root[data-theme="dark"] .bento-item.tone-blue span { background: #1a2a4d; color: #93b4ff; }
+:root[data-theme="dark"] .bento-item.tone-amber span { background: #3a2c0c; color: #f0c24b; }
+:root[data-theme="dark"] .bento-item.tone-teal span { background: #0f332f; color: #5eead4; }
+:root[data-theme="dark"] .bento-item.tone-violet span { background: #2a1f4d; color: #c4b5fd; }
+:root[data-theme="dark"] .bento-item.tone-green span { background: #12321d; color: #86efac; }
+:root[data-theme="dark"] .bento-item.tone-red span { background: #3b1616; color: #fca5a5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bento-item.tone-blue span { background: #1a2a4d; color: #93b4ff; }
+  :root:not([data-theme="light"]) .bento-item.tone-amber span { background: #3a2c0c; color: #f0c24b; }
+  :root:not([data-theme="light"]) .bento-item.tone-teal span { background: #0f332f; color: #5eead4; }
+  :root:not([data-theme="light"]) .bento-item.tone-violet span { background: #2a1f4d; color: #c4b5fd; }
+  :root:not([data-theme="light"]) .bento-item.tone-green span { background: #12321d; color: #86efac; }
+  :root:not([data-theme="light"]) .bento-item.tone-red span { background: #3b1616; color: #fca5a5; }
+}
+@media (max-width: 860px) {
+  .land-hero { padding: 36px 0 40px; }
+  .land-in { grid-template-columns: 1fr; gap: 26px; }
+  .land-side { justify-content: flex-start; }
+  .land-side .dh-ring { width: auto; display: flex; align-items: center; gap: 16px; text-align: left; }
+  .land-side .dh-ring svg { width: 112px; height: 112px; margin: 0; }
+  .land-side .ring-txt { width: 112px; height: 112px; right: auto; }
+  .land-side .ring-txt b { font-size: 2rem; }
+  .land-side .ring-txt span { font-size: .75rem; }
+  .land-side .ring-cap { display: block; margin: 0; max-width: 20ch; font-size: .85rem; }
+}
+@media (max-width: 640px) {
+  .land-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .land-cta.dh-actions { grid-template-columns: 1fr 1fr; }
+  .land-cta .dh-btn { padding: 11px 10px; font-size: .92rem; }
+}
