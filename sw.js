@@ -1,13 +1,24 @@
 /* TDT Hub – service worker: cho phép cài như ứng dụng và hiện trang ngoại tuyến khi mất mạng.
    Không bao giờ lưu trang HTML có dữ liệu cá nhân; chỉ lưu tệp tĩnh (CSS, JS, ảnh giao diện). */
-var VERSION = 'tdt-5.3.2';
+var VERSION = 'tdt-5.3.3';
 var STATIC = 'static-' + VERSION;
 var PRECACHE = [
   '/public/offline.html',
+  '/public/busy.html',
   '/public/img/logo.png',
   '/public/img/icon-192.png',
   '/public/img/favicon.png'
 ];
+
+// Hosting miễn phí trả 508/503 khi quá nhiều người vào cùng lúc: chờ một chút rồi thử lại
+function fetchRetry(req, tries) {
+  return fetch(req).then(function (res) {
+    if ((res.status === 508 || res.status === 503) && tries > 0) {
+      return new Promise(function (r) { setTimeout(r, 800 + Math.random() * 1200); }).then(function () { return fetchRetry(req, tries - 1); });
+    }
+    return res;
+  });
+}
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(STATIC).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); }));
@@ -30,7 +41,9 @@ self.addEventListener('fetch', function (e) {
 
   // Trang web: luôn lấy mới từ máy chủ; mất mạng thì hiện trang ngoại tuyến
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(function () { return caches.match('/public/offline.html'); }));
+    e.respondWith(fetchRetry(req, 3).then(function (res) {
+      return (res.status === 508 || res.status === 503) ? caches.match('/public/busy.html').then(function (b) { return b || res; }) : res;
+    }).catch(function () { return caches.match('/public/offline.html'); }));
     return;
   }
 
