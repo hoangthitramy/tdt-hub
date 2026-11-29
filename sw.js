@@ -1,6 +1,6 @@
 /* TDT Hub – service worker: cho phép cài như ứng dụng và hiện trang ngoại tuyến khi mất mạng.
    Không bao giờ lưu trang HTML có dữ liệu cá nhân; chỉ lưu tệp tĩnh (CSS, JS, ảnh giao diện). */
-var VERSION = 'tdt-5.3.0';
+var VERSION = 'tdt-5.3.1';
 var STATIC = 'static-' + VERSION;
 var PRECACHE = [
   '/public/offline.html',
@@ -24,6 +24,9 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+
+  // Đường dẫn bị máy chủ chặn (mã nguồn, tệp ẩn…): để trình duyệt tự xử lý
+  if (/^\/(app|storage|tools|docs|media)(\/|$)|\/\./.test(url.pathname)) return;
 
   // Trang web: luôn lấy mới từ máy chủ; mất mạng thì hiện trang ngoại tuyến
   if (req.mode === 'navigate') {
