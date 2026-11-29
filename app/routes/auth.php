@@ -45,7 +45,8 @@ post('/dang-ky', function () {
     if (user()) redirect('/');
     if (setting('allow_registration') !== '1') register_form($_POST, 'Đăng ký đang tạm đóng.');
     if (b('website') !== '') redirect('/');
-    if (!rate_limit('register:' . Ctx::$ip, 5, 3600)) throw new HttpError(429, 'Bạn đã đăng ký quá nhiều lần. Vui lòng thử lại sau 1 giờ.');
+    if (!rate_limit('register-try:' . Ctx::$ip, 40, 900)) register_form($_POST, 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ' . rate_wait('register-try:' . Ctx::$ip, 900) . '.');
+    if (!rate_ok('register:' . Ctx::$ip, 15, 3600)) register_form($_POST, 'Mạng bạn đang dùng vừa tạo nhiều tài khoản. Vui lòng thử lại sau ' . rate_wait('register:' . Ctx::$ip, 3600) . '.');
     $year = (int)date('Y');
     $v = [
         'display_name' => preg_replace('/\s+/u', ' ', trim_str(b('display_name'), 60)),
@@ -72,6 +73,7 @@ post('/dang-ky', function () {
     if ($err) register_form($v, $err);
 
     $verifyOn = email_verification_on();
+    rate_add('register:' . Ctx::$ip);
     run('INSERT INTO users(username, email, password_hash, display_name, role, user_type, class_name, grad_year, show_in_alumni, email_verified, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
         [$v['username'], $v['email'], password_hash($pw, PASSWORD_DEFAULT), $v['display_name'], 'member', $v['user_type'],
          $v['class_name'] ?: null, $v['grad_year'], $v['user_type'] === 'alumni' ? 1 : 0, $verifyOn ? 0 : 1, time()]);
@@ -108,7 +110,7 @@ get('/xac-minh-email', function () {
 post('/xac-minh-email', function () {
     $u = require_user(false);
     if ((int)$u['email_verified']) redirect('/');
-    if (!rate_limit('verify:' . $u['id'], 10, 900)) redirect('/xac-minh-email', 'Bạn thử quá nhiều lần. Vui lòng chờ 15 phút.', 'error');
+    if (!rate_limit('verify:' . $u['id'], 10, 900)) redirect('/xac-minh-email', 'Bạn nhập mã sai nhiều lần. Vui lòng thử lại sau ' . rate_wait('verify:' . $u['id'], 900) . '.', 'error');
     if ($err = check_code((int)$u['id'], 'verify', b('code'))) redirect('/xac-minh-email', $err, 'error');
     run('UPDATE users SET email_verified = 1 WHERE id = ?', [$u['id']]);
     audit((int)$u['id'], 'verify_email', $u['email']);
@@ -117,7 +119,7 @@ post('/xac-minh-email', function () {
 post('/xac-minh-email/gui-lai', function () {
     $u = require_user(false);
     if ((int)$u['email_verified']) redirect('/');
-    if (!rate_limit('resend:' . $u['id'], 3, 900)) redirect('/xac-minh-email', 'Bạn đã yêu cầu gửi lại nhiều lần. Vui lòng chờ 15 phút.', 'error');
+    if (!rate_limit('resend:' . $u['id'], 4, 900)) redirect('/xac-minh-email', 'Bạn đã yêu cầu gửi lại nhiều lần. Hãy kiểm tra cả mục Spam, hoặc thử lại sau ' . rate_wait('resend:' . $u['id'], 900) . '.', 'error');
     $err = send_verify_code($u);
     if ($err) { error_log('[mail] ' . $err); redirect('/xac-minh-email', 'Chưa gửi được email. Vui lòng thử lại sau hoặc liên hệ Ban quản trị.', 'error'); }
     redirect('/xac-minh-email', 'Đã gửi mã mới tới ' . $u['email'] . '.');
@@ -143,13 +145,17 @@ get('/dang-nhap', function () { if (user()) redirect('/'); login_form(qs('next')
 post('/dang-nhap', function () {
     $login = strtolower(trim_str(b('login'), 120));
     $next = safe_next(b('next'));
-    if (!rate_limit('login-ip:' . Ctx::$ip, 15, 900) || !rate_limit('login-acc:' . $login, 8, 900)) {
-        login_form($next, 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng chờ 15 phút.', $login);
-    }
+    if (!rate_ok('login-fail-acc:' . $login, 8, 900)) login_form($next, 'Tài khoản này nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau ' . rate_wait('login-fail-acc:' . $login, 900) . ' hoặc dùng "Quên mật khẩu".', $login);
+    if (!rate_ok('login-fail-ip:' . Ctx::$ip, 30, 900)) login_form($next, 'Có quá nhiều lần đăng nhập sai từ mạng này. Vui lòng thử lại sau ' . rate_wait('login-fail-ip:' . Ctx::$ip, 900) . '.', $login);
+    if (!rate_limit('login-try:' . Ctx::$ip, 120, 900)) login_form($next, 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ' . rate_wait('login-try:' . Ctx::$ip, 900) . '.', $login);
     $u = row('SELECT * FROM users WHERE username = ? OR email = ?', [$login, $login]);
     $ok = $u ? password_verify(b('password'), $u['password_hash']) : (password_verify('x', '$2y$10$abcdefghijklmnopqrstuuJ8jzv3wJYvDP0fZz3u1Tqk6oKQ3m7y') && false);
     if ($u && !$ok) audit((int)$u['id'], 'login_failed', device_label());
-    if (!$u || !$ok) login_form($next, 'Tên đăng nhập hoặc mật khẩu không đúng.', $login);
+    if (!$u || !$ok) {
+        rate_add('login-fail-acc:' . $login);
+        rate_add('login-fail-ip:' . Ctx::$ip);
+        login_form($next, 'Tên đăng nhập hoặc mật khẩu không đúng.', $login);
+    }
     if ((int)$u['is_banned']) { audit((int)$u['id'], 'login_banned', device_label()); login_form($next, 'Tài khoản đã bị khoá' . ($u['ban_reason'] ? ': ' . $u['ban_reason'] : '.'), $login); }
     if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash(b('password'), PASSWORD_DEFAULT), $u['id']]);
     create_session((int)$u['id']);
@@ -183,9 +189,8 @@ get('/quen-mat-khau', function () {
 post('/quen-mat-khau', function () {
     if (!mail_enabled()) throw new HttpError(404);
     $email = strtolower(trim_str(b('email'), 120));
-    if (!rate_limit('forgot-ip:' . Ctx::$ip, 6, 3600) || !rate_limit('forgot:' . $email, 3, 3600)) {
-        redirect('/quen-mat-khau', 'Bạn đã yêu cầu quá nhiều lần. Vui lòng thử lại sau 1 giờ.', 'error');
-    }
+    if (!rate_limit('forgot-ip:' . Ctx::$ip, 20, 3600)) redirect('/quen-mat-khau', 'Mạng này đã yêu cầu nhiều lần. Vui lòng thử lại sau ' . rate_wait('forgot-ip:' . Ctx::$ip, 3600) . '.', 'error');
+    if (!rate_limit('forgot:' . $email, 5, 3600)) redirect('/quen-mat-khau', 'Email này đã được gửi mã nhiều lần. Hãy kiểm tra hộp thư (cả mục Spam) hoặc thử lại sau ' . rate_wait('forgot:' . $email, 3600) . '.', 'error');
     $u = valid_email($email) ? row('SELECT * FROM users WHERE email = ? AND is_banned = 0', [$email]) : null;
     if ($u) {
         $err = send_reset_code($u);
@@ -217,7 +222,7 @@ post('/dat-lai-mat-khau', function () {
     if (!mail_enabled()) throw new HttpError(404);
     $email = strtolower(trim_str(b('email'), 120));
     $back = '/dat-lai-mat-khau?email=' . rawurlencode($email);
-    if (!rate_limit('reset-ip:' . Ctx::$ip, 15, 900)) redirect($back, 'Bạn thử quá nhiều lần. Vui lòng chờ 15 phút.', 'error');
+    if (!rate_limit('reset-ip:' . Ctx::$ip, 30, 900)) redirect($back, 'Bạn thử quá nhiều lần. Vui lòng thử lại sau ' . rate_wait('reset-ip:' . Ctx::$ip, 900) . '.', 'error');
     $u = valid_email($email) ? row('SELECT * FROM users WHERE email = ?', [$email]) : null;
     if (!$u) redirect($back, 'Mã không hợp lệ hoặc đã hết hạn.', 'error');
     $pw = b('password');

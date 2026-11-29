@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-const APP_VERSION = '5.3.1';
+const APP_VERSION = '5.3.2';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('STORAGE', ROOT . '/storage');
@@ -179,6 +179,21 @@ function rate_limit(string $key, int $max, int $windowSec): bool {
     if ($n >= $max) return false;
     run('INSERT INTO rate_limits(k, t) VALUES (?, ?)', [$key, $now]);
     return true;
+}
+
+/** Còn được phép không (không ghi nhận lượt) */
+function rate_ok(string $key, int $max, int $windowSec): bool {
+    return (int)val('SELECT COUNT(*) FROM rate_limits WHERE k = ? AND t > ?', [substr($key, 0, 120), time() - $windowSec]) < $max;
+}
+/** Ghi nhận một lượt (dùng cùng rate_ok khi chỉ muốn đếm lượt thất bại hoặc lượt thành công) */
+function rate_add(string $key): void {
+    run('INSERT INTO rate_limits(k, t) VALUES (?, ?)', [substr($key, 0, 120), time()]);
+}
+/** Số phút phải chờ đến khi lượt cũ nhất hết hạn, dạng "7 phút" */
+function rate_wait(string $key, int $windowSec): string {
+    $oldest = (int)val('SELECT MIN(t) FROM rate_limits WHERE k = ? AND t > ?', [substr($key, 0, 120), time() - $windowSec]);
+    $min = $oldest ? max(1, (int)ceil(($oldest + $windowSec - time()) / 60)) : 1;
+    return $min . ' phút';
 }
 
 function password_problem(string $pw): ?string {

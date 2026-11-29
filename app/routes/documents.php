@@ -128,7 +128,7 @@ post('/tai-lieu/dang', function () {
     $hasFile = $file && is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
     if (!$hasFile && $v['external_url'] === '') $fail('Vui lòng tải tệp lên hoặc nhập liên kết.');
     if ($v['external_url'] !== '' && !preg_match('#^https?://[^\s/]+\.[^\s]+#i', $v['external_url'])) $fail('Liên kết không hợp lệ (phải bắt đầu bằng http:// hoặc https://).');
-    if (!rate_limit('upload:' . $u['id'], 15, 3600)) $fail('Bạn đã gửi quá nhiều tài liệu trong 1 giờ. Vui lòng thử lại sau.');
+    if (!rate_limit('upload:' . $u['id'], 15, 3600)) $fail('Bạn đã gửi nhiều tài liệu liên tiếp. Vui lòng thử lại sau ' . rate_wait('upload:' . $u['id'], 3600) . '.');
 
     $stored = null;
     if ($hasFile) {

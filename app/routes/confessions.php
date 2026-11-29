@@ -88,7 +88,8 @@ post('/confession/gui', function () {
     if (mb_strlen($v['body']) < 20) conf_submit_form($v, 'Nội dung cần ít nhất 20 ký tự.');
     if (b('agree') !== '1') conf_submit_form($v, 'Vui lòng xác nhận đã đọc nội quy.');
     $key = user() ? 'u' . uid() : 'ip' . Ctx::$ip;
-    if (!rate_limit('conf:' . $key, 3, 3600) || !rate_limit('conf-day:' . $key, 8, 86400)) conf_submit_form($v, 'Bạn đã gửi khá nhiều confession. Vui lòng quay lại sau nhé.');
+    if (!rate_limit('conf:' . $key, 5, 3600)) conf_submit_form($v, 'Bạn đã gửi khá nhiều confession. Vui lòng quay lại sau ' . rate_wait('conf:' . $key, 3600) . ' nhé.');
+    if (!rate_limit('conf-day:' . $key, 15, 86400)) conf_submit_form($v, 'Hôm nay bạn đã gửi nhiều confession rồi. Hẹn bạn ngày mai nhé.');
     $bad = find_banned($v['body']);
     if ($bad) conf_submit_form($v, 'Nội dung có từ ngữ không phù hợp (' . implode(', ', $bad) . '). Bạn vui lòng sửa lại nhé.');
     $sensitive = is_sensitive($v['body']) || is_sensitive($v['contact_note']);
@@ -122,7 +123,7 @@ get('/confession/tra-cuu', function () {
     $f = null; $tried = false;
     if ($code !== '') {
         $tried = true;
-        if (!rate_limit('track:' . Ctx::$ip, 30, 3600)) throw new HttpError(429);
+        if (!rate_limit('track:' . Ctx::$ip, 120, 3600)) throw new HttpError(429);
         $f = row('SELECT number, status, reject_reason, created_at, approved_at FROM confessions WHERE track_code = ?', [$code]);
     }
     $prefix = setting('confession_prefix');

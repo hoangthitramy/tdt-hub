@@ -341,7 +341,7 @@ post('/bai-viet', function () {
     if ($body === '' && !$files) redirect('/', 'Hãy viết gì đó hoặc chọn ảnh/video trước khi đăng.', 'error');
     if (count($files) > POST_MAX_IMAGES) redirect('/', 'Mỗi bài viết tối đa ' . POST_MAX_IMAGES . ' ảnh.', 'error');
     if ($bad = find_banned($body . ' ' . implode(' ', $poll))) redirect('/', 'Bài viết có từ ngữ không phù hợp (' . implode(', ', $bad) . '). Vui lòng sửa lại.', 'error');
-    if (!rate_limit('post:' . $u['id'], 10, 600)) redirect('/', 'Bạn đăng bài quá nhanh. Vui lòng chờ vài phút.', 'error');
+    if (!rate_limit('post:' . $u['id'], 10, 600)) redirect('/', 'Bạn đăng bài quá nhanh. Vui lòng thử lại sau ' . rate_wait('post:' . $u['id'], 600) . '.', 'error');
     $kinds = array_map('media_kind', $files);
     if (in_array('video', $kinds, true) && count($files) > 1) redirect('/', 'Mỗi bài chỉ đăng 1 video (không kèm ảnh khác).', 'error');
     $images = []; $video = null;
