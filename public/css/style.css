@@ -1304,3 +1304,39 @@ html, body { overflow-x: clip; }
   .land-cta.dh-actions { grid-template-columns: 1fr 1fr; }
   .land-cta .dh-btn { padding: 11px 10px; font-size: .92rem; }
 }
+
+/* 5.3.4 – Sửa giao diện điện thoại: trang Cài đặt, ô tích có link, tổng quan quản trị */
+/* Ô tích: chữ và link chảy liền một dòng, ô tích to và thẳng hàng với dòng đầu */
+.check { display: block; position: relative; padding-left: 30px; line-height: 1.5; }
+.check input[type="checkbox"], .check input[type="radio"] { position: absolute; left: 0; top: 1px; width: 18px; height: 18px; margin: 0; }
+.row-cat .check { display: flex; padding-left: 0; }
+.row-cat .check input { position: static; }
+
+/* Khu ảnh đại diện */
+.photo-row { gap: 14px 16px; }
+.photo-row form { margin: 0; }
+.photo-row .avatar { flex-shrink: 0; }
+
+@media (max-width: 640px) {
+  .card { padding: 16px; border-radius: 16px; }
+  .form h2 { font-size: 1.12rem; }
+  .row-2, .row-3 { gap: 0; }
+  .field { margin-bottom: 12px; }
+  /* Tiêu đề trang: một nút nhỏ thì nằm gọn bên phải, không kéo dài cả hàng */
+  .phead { align-items: center; }
+  .phead-act:has(> .btn:only-child) { width: auto; }
+  .phead-act > .btn:only-child { flex: 0 0 auto; }
+  /* Ảnh đại diện bên trái, các nút xếp dọc bên phải */
+  .photo-row { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row; align-items: center; column-gap: 14px; row-gap: 8px; }
+  .photo-row .avatar { grid-row: 1 / span 3; }
+  .photo-row form { grid-column: 2; }
+  .photo-row form .btn { width: 100%; justify-content: center; }
+  /* Tổng quan quản trị: 3 ô một hàng, gọn */
+  .todo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .todo { padding: 12px 8px; }
+  .todo strong { font-size: 1.5rem; }
+  .todo span { font-size: .78rem; line-height: 1.3; display: block; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-grid .stat { padding: 12px 10px; }
+  .stat-grid .stat strong { font-size: 1.3rem; }
+}
