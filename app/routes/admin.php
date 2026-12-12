@@ -42,6 +42,8 @@ get('/quan-tri', function () {
     start(); ?>
 <h1>Tổng quan</h1>
 <?php if (is_admin() && !mail_enabled()): ?><div class="flash flash-info">📧 Chưa bật gửi email. <a href="/quan-tri/email"><strong>Thêm Gmail</strong></a> để gửi mã xác minh tài khoản, mã quên mật khẩu và thông báo cho thành viên.</div><?php endif; ?>
+<?php $lastBk = (int)setting('last_backup_at');
+if (is_admin() && ($lastBk === 0 || time() - $lastBk > 7 * 86400)): ?><div class="flash flash-info">💾 <?= $lastBk ? 'Đã ' . (int)floor((time() - $lastBk) / 86400) . ' ngày chưa sao lưu dữ liệu.' : 'Chưa có bản sao lưu dữ liệu nào.' ?> Hosting miễn phí có thể mất dữ liệu bất cứ lúc nào – <a href="/quan-tri/nhat-ky"><strong>tải bản sao lưu</strong></a> mỗi tuần và cất vào Google Drive.</div><?php endif; ?>
 <?php if ($n['sens']): ?><div class="flash flash-error">⚠️ Có <strong><?= (int)$n['sens'] ?></strong> confession nhạy cảm (có thể liên quan đến khủng hoảng tâm lý / bắt nạt) đang chờ. Vui lòng xem ngay và phối hợp với GVCN/tư vấn học đường nếu cần. <a href="/quan-tri/confession">Xem →</a></div><?php endif; ?>
 <div class="todo-grid">
   <a class="card todo <?= $n['conf'] ? 'hot' : '' ?>" href="/quan-tri/confession"><strong><?= (int)$n['conf'] ?></strong><span>confession chờ duyệt</span></a>
@@ -636,6 +638,7 @@ post('/quan-tri/sao-luu', function () {
     require_admin();
     @set_time_limit(120);
     audit(uid(), 'backup', null);
+    set_setting('last_backup_at', (string)time());
     $pdo = db();
     while (ob_get_level()) ob_end_clean();
     header('Content-Type: application/sql; charset=utf-8');

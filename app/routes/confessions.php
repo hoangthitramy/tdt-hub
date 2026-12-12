@@ -64,7 +64,7 @@ function conf_submit_form(array $v = [], string $error = ''): never {
 <div class="container narrow"><form class="card form" method="post" action="/confession/gui">
   <h1>✍️ Gửi confession ẩn danh</h1>
   <ul class="small muted tips">
-    <li>Danh tính của bạn <strong>không hiển thị</strong> với các thành viên khác.</li>
+    <li>Danh tính của bạn <strong>không hiển thị</strong> với các thành viên khác. Riêng Quản trị viên xem được người gửi (nếu bạn đã đăng nhập) để xử lý khi có vi phạm.</li>
     <li>Không nêu họ tên đầy đủ, số điện thoại, ảnh hay thông tin riêng của người khác.</li>
     <li>Không xúc phạm, bôi nhọ, bắt nạt bất kỳ ai. Bài vi phạm sẽ không được duyệt.</li>
     <li>Sau khi gửi, bạn nhận được <strong>mã tra cứu</strong> để theo dõi trạng thái duyệt.</li>

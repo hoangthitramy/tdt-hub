@@ -29,7 +29,11 @@ get('/', function () {
         <a class="dh-btn" href="/dang-nhap"><?= icon('user', 18) ?>Đăng nhập</a>
       </div>
       <ul class="land-proof">
-        <li><b><?= (int)$s['users'] ?></b><span>thành viên</span></li><li><b><?= (int)$s['docs'] ?></b><span>đề và tài liệu</span></li><li><b><?= (int)$s['threads'] ?></b><span>câu hỏi</span></li><li><b><?= (int)$s['alumni'] ?></b><span>cựu học sinh</span></li>
+        <?php // Chỉ hiện số liệu đã có (tránh "0 câu hỏi" làm người mới tưởng web bỏ trống)
+        foreach (['docs' => 'đề và tài liệu', 'users' => 'thành viên', 'threads' => 'câu hỏi', 'alumni' => 'cựu học sinh'] as $k => $label):
+            if ($k !== 'docs' && (int)$s[$k] === 0) continue; ?>
+        <li><b><?= (int)$s[$k] ?></b><span><?= $label ?></span></li>
+        <?php endforeach; ?>
       </ul>
     </div>
     <div class="land-side"><?= exam_ring() ?></div>

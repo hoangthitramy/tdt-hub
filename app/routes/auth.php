@@ -145,7 +145,7 @@ get('/dang-nhap', function () { if (user()) redirect('/'); login_form(qs('next')
 post('/dang-nhap', function () {
     $login = strtolower(trim_str(b('login'), 120));
     $next = safe_next(b('next'));
-    if (!rate_ok('login-fail-acc:' . $login, 8, 900)) login_form($next, 'Tài khoản này nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau ' . rate_wait('login-fail-acc:' . $login, 900) . ' hoặc dùng "Quên mật khẩu".', $login);
+    if (!rate_ok('login-fail-acc:' . $login, 8, 900)) login_form($next, 'Tài khoản này nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau ' . rate_wait('login-fail-acc:' . $login, 900) . (mail_enabled() ? ' hoặc dùng "Quên mật khẩu".' : ' hoặc nhờ Ban quản trị cấp lại mật khẩu.'), $login);
     if (!rate_ok('login-fail-ip:' . Ctx::$ip, 30, 900)) login_form($next, 'Có quá nhiều lần đăng nhập sai từ mạng này. Vui lòng thử lại sau ' . rate_wait('login-fail-ip:' . Ctx::$ip, 900) . '.', $login);
     if (!rate_limit('login-try:' . Ctx::$ip, 120, 900)) login_form($next, 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ' . rate_wait('login-try:' . Ctx::$ip, 900) . '.', $login);
     $u = row('SELECT * FROM users WHERE username = ? OR email = ?', [$login, $login]);

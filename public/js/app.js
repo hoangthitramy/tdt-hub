@@ -176,7 +176,7 @@
       e.preventDefault();
       var ta = $('textarea', f), file = $('[data-attach]', f);
       if (!ta.value.trim() && !(file && file.files && file.files.length)) return;
-      var sendBtn = $('.send-btn', f); sendBtn.disabled = true; sendBtn.textContent = file && file.files.length ? 'Đang tải…' : 'Gửi…';
+      var sendBtn = $('.send-btn', f), sendHtml = sendBtn.innerHTML; sendBtn.disabled = true; sendBtn.textContent = file && file.files.length ? 'Đang tải…' : 'Gửi…';
       send(f.action, new FormData(f))
         .then(function (d) {
           if (!d.ok) return toast(d.error || 'Không gửi được bình luận');
@@ -188,7 +188,7 @@
           $('[data-attach-preview]', f).innerHTML = '';
         })
         .catch(function () { toast('Mất kết nối, thử lại nhé.'); })
-        .finally(function () { sendBtn.disabled = false; sendBtn.textContent = 'Gửi ➤'; });
+        .finally(function () { sendBtn.disabled = false; sendBtn.innerHTML = sendHtml; });
       return;
     }
 
